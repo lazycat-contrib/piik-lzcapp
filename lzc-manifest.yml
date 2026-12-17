@@ -73,7 +73,7 @@ application:
 services:
   piik:
     # upstream: ghcr.io/tntcrafthim/piik:v3.1.1
-    image: ghcr.io/tntcrafthim/piik:v3.1.1
+    image: registry.lazycat.cloud/czyt/tntcrafthim/piik:e634086b55e813cf
     # 镜像是 distroless（无 shell），以 65532 运行，数据目录在 /home/nonroot；
     # run_as 让系统把 /lzcapp/var 按 65532 交给容器，因此不需要 setup_script。
     run_as: "65532:65532"
