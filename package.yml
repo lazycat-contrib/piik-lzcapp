@@ -29,11 +29,8 @@ locales:
       - 中继只在懒猫客户端建立的网络内可访问，公网无法直接连入；要让外部朋友加入需要另外的公网入口。
       - 频道主人入口的链接等同于管理员凭据，请勿公开分享。
       - 本应用为社区打包版本，上游为 github.com/TNTcraftHIM/Piik（MIT）。
-    entries:
-      web:
-        title: "Piik"
-      owner:
-        title: "频道主人入口"
+    entries.web.title: "Piik"
+    entries.owner.title: "频道主人入口"
   en:
     name: "Piik"
     description: "Free, open-source online living room: self-hosted screen sharing, room voice, watch-together and co-play, joined from a browser."
@@ -51,8 +48,5 @@ locales:
       - The relay is only reachable inside the network built by the LazyCat client; it cannot be reached from the public internet. Letting outside friends join needs a separate public entry.
       - The owner entry link is an admin credential; keep it private.
       - Community packaging of github.com/TNTcraftHIM/Piik (MIT).
-    entries:
-      web:
-        title: "Piik"
-      owner:
-        title: "Owner Entry"
+    entries.web.title: "Piik"
+    entries.owner.title: "Owner Entry"
