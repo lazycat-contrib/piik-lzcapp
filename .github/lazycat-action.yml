@@ -1,0 +1,63 @@
+version: 1
+
+project:
+  root: .
+  build_config: lzc-build.yml
+  package_file: package.yml
+  output: dist/piik.lpk
+  target_arch: amd64
+
+update:
+  strategy: publish
+  allow_downgrade: false
+  version_source:
+    type: image
+    image: piik
+
+build:
+  run_buildscript: false
+
+images:
+  - id: piik
+    target: service
+    service: piik
+    source: ghcr.io/tntcrafthim/piik
+    channel: stable
+    sort: semver
+    # 上游镜像 tag 带 v 前缀（v3.1.1），另有 v3.1.1-amd64 / -arm64 分架构 tag
+    tag_regex: '^v\d+\.\d+\.\d+$'
+    version_regex: '^v(?P<version>\d+\.\d+\.\d+)$'
+    delivery:
+      # 官方商店要求 lazycat 交付，由 Action 复制镜像到懒猫仓库并改写 manifest
+      mode: lazycat
+
+stores:
+  official:
+    enabled: true
+    continue_if_newer_version: true
+    skip_if_version_exists: true
+    create_if_missing: true
+    changelog_locales: [zh, en]
+    application:
+      language: zh
+      name: Piik
+      brief: 免费开源的线上客厅：自托管屏幕共享、房间语音、同步观影与远程同乐，浏览器打开邀请链接即进。
+      description: |
+        Piik 是一个自托管的线上客厅，用房间把朋友聚在一起：屏幕共享、房间语音、同步观影和远程同乐，朋友用浏览器打开邀请链接就能加入，不需要安装客户端。
+
+        每个频道有自己的身份、成员和房间目录。房间内支持同时分享多个画面（屏幕、窗口、浏览器标签、摄像头、OBS WHIP 推流），可开语音、聊天、发文件和图片，也可以在房间里一起看视频、远程控制对方的画面。音视频默认在参与者浏览器之间点对点传输，支持可选的服务端转发。
+      keywords: 屏幕共享,语音,线上客厅,同步观影,远程同乐,自托管
+      source: https://github.com/TNTcraftHIM/Piik
+      source_author: TNTcraftHIM
+      support_pc: true
+      support_mobile: false
+      screenshot_pc_files:
+        - .github/screenshots/pc-room.png
+        - .github/screenshots/pc-share.png
+    retry:
+      enabled: true
+  private:
+    enabled: true
+    skip_if_version_exists: true
+    name: Piik
+    summary: 免费开源的线上客厅，自托管屏幕共享、房间语音与同步观影

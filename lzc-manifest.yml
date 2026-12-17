@@ -1,0 +1,95 @@
+application:
+  subdomain: piik
+  multi_instance: false
+  # Piik 自己是靠邀请链接和房主身份做准入的，朋友的浏览器不会带懒猫登录态，
+  # 因此整站不套懒猫账号密码鉴权。
+  public_path: [/]
+  upstreams:
+    - location: /
+      backend: http://piik:8787/
+      # 页面通过 WebSocket /channel 与服务器通信，网关转发后需要修正头的大小写
+      fix_websocket_header: true
+  injects:
+    # 频道主人入口：公开访问者看不到（需要懒猫登录态），页面给出带 #owner= 的链接。
+    # Piik 的 owner-link 命令是在容器内执行的，微服里没有容器终端，所以直接把
+    # 链接做出来给用户，点一下或复制到自己的浏览器即可成为频道所有者。
+    - id: owner-link-page
+      "on": request
+      when:
+        - /owner
+        - /owner/*
+      do: |
+        var key = {{ .U.owner_key | toJson }};
+        var link = "https://" + ctx.request.host + "/#owner=" + encodeURIComponent(key);
+        var html = [
+          '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">',
+          '<meta name="viewport" content="width=device-width,initial-scale=1">',
+          '<title>Piik 频道主人入口</title><style>',
+          'body{margin:0;padding:40px 20px;background:#f4f6fb;color:#1b2230;',
+          'font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}',
+          'main{max-width:680px;margin:0 auto}',
+          'h1{font-size:22px;margin:0 0 6px}',
+          '.sub{color:#5b6678;margin:0 0 26px}',
+          '.label{color:#5b6678;font-size:13px;margin:22px 0 8px}',
+          'pre{margin:0;padding:14px 16px;background:#fff;border:1px solid #d8deea;',
+          'border-radius:10px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;',
+          'white-space:pre-wrap;word-break:break-all;user-select:all}',
+          'button{margin-top:10px;padding:9px 16px;border-radius:9px;border:1px solid #c4cde0;',
+          'background:#fff;color:#1b2230;font-size:14px;cursor:pointer}',
+          'button:active{transform:scale(.97)}',
+          'a.btn{display:inline-block;margin-top:10px;padding:10px 18px;border-radius:9px;',
+          'background:#3574f0;color:#fff;text-decoration:none;font-size:14px;margin-right:8px}',
+          '.note{color:#6b7488;font-size:13px;margin:22px 0 0}',
+          '</style></head><body><main>',
+          '<h1>Piik 频道主人入口</h1>',
+          '<p class="sub">打开下面的链接，就用当前浏览器成为这个频道的所有者（管理员）。</p>',
+          '<div class="label">主人链接</div>',
+          '<pre id="link">' + link + '</pre>',
+          '<a class="btn" href="' + link + '">打开成为频道主人</a>',
+          '<button id="linkb" onclick="copyit()">复制链接</button>',
+          '<p class="note">这条链接等同于频道管理员凭据，请不要发给别人。',
+          '每个浏览器各自保存身份，换设备时在新浏览器打开一次即可。</p>',
+          '<p class="note">普通成员直接打开应用首页、用房间邀请链接加入，不需要这个入口。</p>',
+          '<script>function copyit(){var t=document.getElementById("link").innerText;',
+          'var b=document.getElementById("linkb");navigator.clipboard.writeText(t).then(function(){',
+          'b.textContent="已复制";setTimeout(function(){b.textContent="复制链接"},1600)})}',
+          '</script>',
+          '</main></body></html>'
+        ].join("");
+        ctx.response.send(200, html, {
+          content_type: "text/html; charset=utf-8",
+          headers: {
+            "Cache-Control": "no-store",
+            "X-Robots-Tag": "noindex"
+          }
+        });
+  entries:
+    - id: web
+      title: "Piik"
+      path: /
+    - id: owner
+      title: "Owner Entry"
+      path: /owner
+services:
+  piik:
+    # upstream: ghcr.io/tntcrafthim/piik:v3.1.1
+    image: ghcr.io/tntcrafthim/piik:v3.1.1
+    # 镜像是 distroless（无 shell），以 65532 运行，数据目录在 /home/nonroot；
+    # run_as 让系统把 /lzcapp/var 按 65532 交给容器，因此不需要 setup_script。
+    run_as: "65532:65532"
+    environment:
+      - PIIK_BIND_ADDRESS=0.0.0.0
+      - PIIK_PORT=8787
+      - PIIK_DATA_DIR=/home/nonroot
+      - PIIK_WEB_ORIGIN=https://{{ .S.AppDomain }}
+      # 新频道首次启动时的主人密钥；频道建好后由数据库保存，改这个值不会换密钥
+      - PIIK_OWNER_KEY={{ .U.owner_key }}
+      # 房间数据存在服务器上（SQLite），创建者离线房间也不会掉线
+      - PIIK_HOSTING_MODE=hosted
+      # 媒体默认走浏览器之间 P2P，不经过服务器 UDP 转发（微服只在 HTTP 层转发）
+      - PIIK_SERVICE_TRANSIT=off
+    tmpfs:
+      - /tmp
+    binds:
+      - /lzcapp/var/piik:/home/nonroot
+    mem_limit: 1g

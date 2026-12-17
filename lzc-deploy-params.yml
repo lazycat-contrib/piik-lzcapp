@@ -1,0 +1,13 @@
+params:
+  - id: owner_key
+    type: secret
+    name: "Channel Owner Key"
+    description: "Random seed that identifies the channel owner. Keep the generated value private: anyone with it can become the channel owner. Used only when the channel is created; later changes do not rotate the saved key."
+    default_value: "$random(len=32)"
+    optional: false
+
+locales:
+  zh:
+    owner_key:
+      name: "频道主人密钥"
+      description: "用来识别频道主人的随机密钥。请保留生成的随机值并保密：拿到它的人可以成为频道主人。它只在首次创建频道时生效，之后修改不会更换已保存的密钥。"
