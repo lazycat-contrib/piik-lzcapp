@@ -29,11 +29,11 @@ images:
     version_regex: '^v(?P<version>\d+\.\d+\.\d+)$'
     delivery:
       # 官方商店要求 lazycat 交付，由 Action 复制镜像到懒猫仓库并改写 manifest
-      mode: lazycat
+      mode: mirror
 
 stores:
   official:
-    enabled: true
+    enabled: false
     continue_if_newer_version: true
     skip_if_version_exists: true
     create_if_missing: true
