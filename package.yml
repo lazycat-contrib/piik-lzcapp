@@ -1,16 +1,14 @@
 package: community.lazycat.app.piik
-version: 3.1.1
+version: 3.2.1
 name: Piik
 description: "Your own online living room — self-hosted screen sharing, room voice, watch-together and co-play, joined from a browser."
 min_os_version: "1.6.0"
 homepage: https://github.com/TNTcraftHIM/Piik
 author: TNTcraftHIM
 license: MIT
-
 permissions:
   required:
     - net.internet
-
 locales:
   zh:
     name: "Piik"
